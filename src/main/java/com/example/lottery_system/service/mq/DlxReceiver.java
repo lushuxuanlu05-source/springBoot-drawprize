@@ -36,15 +36,34 @@ public class DlxReceiver {
         // 4、定时任务判断异常消息表中是否存在数据，如果存在，表示有消息未完成，此时处理消息
         // 5、处理消息：将消息发送给普通队列进行处理
         try {
-            FailedMessageDO failedMessageDO = new FailedMessageDO();
-            failedMessageDO.setMessageId(message.get("messageId"));
-            failedMessageDO.setMessageData(message.get("messageData"));
-            failedMessageDO.setErrorMessage("消息消费异常，已转入死信队列");
-            failedMessageDO.setStatus("PENDING");
-            failedMessageDO.setRetryCount(0);
-            failedMessageDO.setMaxRetryCount(MAX_RETRY_COUNT);
-            failedMessageMapper.insert(failedMessageDO);
-            logger.info("异常消息已持久化到数据库，messageId:{}", message.get("messageId"));
+            String messageId = message.get("messageId");
+            // 根据messageId查询是否已存在记录，防止每次都新建导致无限重试
+            FailedMessageDO existingMessage = failedMessageMapper.selectByMessageId(messageId);
+            if (existingMessage != null) {
+                // 已存在记录，增加重试次数
+                int newRetryCount = existingMessage.getRetryCount() + 1;
+                if (newRetryCount >= existingMessage.getMaxRetryCount()) {
+                    // 超过最大重试次数，标记为FAILED，不再重试
+                    failedMessageMapper.updateStatusAndRetryCount(existingMessage.getId(), "FAILED", newRetryCount);
+                    logger.warn("异常消息已达到最大重试次数，标记为FAILED！messageId:{}, retryCount:{}",
+                            messageId, newRetryCount);
+                } else {
+                    // 未超过最大重试次数，重置为PENDING等待下次重试
+                    failedMessageMapper.updateStatusAndRetryCount(existingMessage.getId(), "PENDING", newRetryCount);
+                    logger.info("异常消息重试次数+1，messageId:{}, retryCount:{}", messageId, newRetryCount);
+                }
+            } else {
+                // 首次进入死信队列，插入新记录
+                FailedMessageDO failedMessageDO = new FailedMessageDO();
+                failedMessageDO.setMessageId(messageId);
+                failedMessageDO.setMessageData(message.get("messageData"));
+                failedMessageDO.setErrorMessage("消息消费异常，已转入死信队列");
+                failedMessageDO.setStatus("PENDING");
+                failedMessageDO.setRetryCount(0);
+                failedMessageDO.setMaxRetryCount(MAX_RETRY_COUNT);
+                failedMessageMapper.insert(failedMessageDO);
+                logger.info("异常消息已持久化到数据库，messageId:{}", messageId);
+            }
         } catch (Exception e) {
             logger.error("持久化异常消息失败！messageId:{}", message.get("messageId"), e);
         }

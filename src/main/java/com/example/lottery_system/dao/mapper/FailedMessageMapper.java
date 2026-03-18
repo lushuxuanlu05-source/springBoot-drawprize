@@ -18,4 +18,7 @@ public interface FailedMessageMapper {
 
     @Update("update failed_message set status = #{status}, retry_count = #{retryCount} where id = #{id}")
     int updateStatusAndRetryCount(@Param("id") Long id, @Param("status") String status, @Param("retryCount") Integer retryCount);
+
+    @Select("select * from failed_message where message_id = #{messageId} limit 1")
+    FailedMessageDO selectByMessageId(@Param("messageId") String messageId);
 }
