@@ -49,11 +49,11 @@ public class FailedMessageRetryTask {
                 message.put("messageData", failedMessage.getMessageData());
                 rabbitTemplate.convertAndSend(EXCHANGE_NAME, ROUTING, message);
 
-                // 发送成功，更新状态为已处理
+                // 发送成功，更新状态为已处理（不增加retryCount，retryCount只在DlxReceiver中失败时增加）
                 failedMessageMapper.updateStatusAndRetryCount(
                         failedMessage.getId(),
                         "PROCESSED",
-                        failedMessage.getRetryCount() + 1);
+                        failedMessage.getRetryCount());
                 logger.info("异常消息重试发送成功，messageId:{}", failedMessage.getMessageId());
             } catch (Exception e) {
                 // 发送失败，增加重试次数

@@ -66,6 +66,8 @@ public class DlxReceiver {
             }
         } catch (Exception e) {
             logger.error("持久化异常消息失败！messageId:{}", message.get("messageId"), e);
+            // 抛出异常，防止消息被自动ACK后丢失，让消息留在死信队列中等待下次消费
+            throw e;
         }
     }
 }
