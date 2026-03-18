@@ -57,10 +57,7 @@ mybatis:
     map-underscore-to-camel-case: true
   type-handlers-package: com.example.lottery_system.dao.handler
 
-aliyun:
-  sms:
-    access-key-id: ${ALIYUN_ACCESS_KEY_ID}
-    access-key-secret: ${ALIYUN_ACCESS_KEY_SECRET}
+
 
 logging:
   config: classpath:logback-spring.xml
