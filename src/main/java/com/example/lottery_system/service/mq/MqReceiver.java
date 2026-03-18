@@ -79,6 +79,14 @@ public class MqReceiver {
                 return;
             }
 
+            // 幂等性校验：检查该活动下的奖品是否已经存在中奖记录，防止重复写入
+            int existCount = winningRecordMapper.countByAPId(param.getActivityId(), param.getPrizeId());
+            if (existCount > 0) {
+                logger.info("该奖品已存在中奖记录，跳过重复处理！activityId:{}, prizeId:{}",
+                        param.getActivityId(), param.getPrizeId());
+                return;
+            }
+
             //状态扭转处理（重要！！ 设计模式）
             statusConvert(param);
 //
@@ -250,6 +258,6 @@ public class MqReceiver {
                         .collect(Collectors.toList())
         );
         convertActivityStatusDTO.setTargetUserStatus(ActivityUserStatusEnum.COMPLETED);
-//        activityStatusManager.handlerEvent(convertActivityStatusDTO);
+        activityStatusManager.handlerEvent(convertActivityStatusDTO);
     }
 }
