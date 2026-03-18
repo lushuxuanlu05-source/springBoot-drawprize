@@ -1,0 +1,82 @@
+spring:
+  application:
+    name: lottery_system
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/lottery_system?characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: curry30666
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  profiles:
+    active: dev
+  data:
+    redis:
+      host: localhost
+      port: 8888
+      timeout: 60s
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+          max-wait: 5s
+  web:
+    resources:
+      static-locations: classpath:/static/,file:${pic.local-path}
+  rabbitmq:
+    host: 81.70.96.240
+    port: 5672
+    username: admin
+    password: admin
+    listener:
+      simple:
+        acknowledge-mode: auto
+        retry:
+          enabled: true
+          max-attempts: 5
+
+#  yzjaycqxbuynbgfj
+  mail:
+    host: smtp.qq.com          # QQ邮箱的SMTP服务器地址
+    username: 361420950@qq.com # 替换成你的发送方邮箱账号（和你代码里的 from 保持一致）
+    password: yzjaycqxbuynbgfj  # 替换成你的邮箱授权码（注意：不是登录密码！是POP3/SMTP服务生成的授权码）
+    default-encoding: UTF-8
+    port: 465
+    properties:
+        mail:
+          smtp:
+            ssl:
+              enable: true
+            auth: true
+            starttls:
+              enable: true
+              required: true
+
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+  type-handlers-package: com.example.lottery_system.dao.handler
+
+aliyun:
+  sms:
+    access-key-id: ${ALIYUN_ACCESS_KEY_ID}
+    access-key-secret: ${ALIYUN_ACCESS_KEY_SECRET}
+
+logging:
+  config: classpath:logback-spring.xml
+
+pic:
+  local-path: G:/PIC
+
+async:
+  executor:
+    thread:
+      core_pool_size: 10
+      max_pool_size: 20
+      queue_capacity: 20
+      name.prefix: async-service-
+
+
+
+
+
